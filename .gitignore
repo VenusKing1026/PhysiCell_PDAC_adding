@@ -3,7 +3,11 @@
 *.err
 project
 project.exe
+project_petrinet_uptake_test
 output/*
 !output/empty.txt
 outputs/
 .DS_Store
+__pycache__/
+benchmark-results/*.csv
+benchmark-results/*.json

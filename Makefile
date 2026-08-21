@@ -58,7 +58,7 @@ PhysiCell_pugixml.o PhysiCell_settings.o PhysiCell_geometry.o
 
 # put your custom objects here (they should be in the custom_modules directory)
 
-PhysiCell_custom_module_OBJECTS := custom.o
+PhysiCell_custom_module_OBJECTS := custom.o petrinet_engine.o physicell_petrinet_adapter.o xenophagy_model_generated.o
 
 pugixml_OBJECTS := pugixml.o
 
@@ -70,6 +70,9 @@ ALL_OBJECTS := $(PhysiCell_OBJECTS) $(PhysiCell_custom_module_OBJECTS)
 all: main.cpp $(ALL_OBJECTS)
 	$(COMPILE_COMMAND) -o $(PROGRAM_NAME) $(ALL_OBJECTS) main.cpp
 	make name
+
+petrinet-uptake-test-build: tests/bacterial_uptake_simulation/main.cpp $(ALL_OBJECTS)
+	$(COMPILE_COMMAND) -I. -o project_petrinet_uptake_test $(ALL_OBJECTS) tests/bacterial_uptake_simulation/main.cpp
 
 name:
 	@echo ""
@@ -170,6 +173,22 @@ PhysiCell_geometry.o: ./modules/PhysiCell_geometry.cpp
 
 custom.o: ./custom_modules/custom.cpp
 	$(COMPILE_COMMAND) -c ./custom_modules/custom.cpp
+
+petrinet_engine.o: ./custom_modules/petrinet/petrinet_engine.cpp ./custom_modules/petrinet/petrinet_engine.h ./custom_modules/generated/xenophagy_model_generated.h
+	$(COMPILE_COMMAND) -c ./custom_modules/petrinet/petrinet_engine.cpp
+
+physicell_petrinet_adapter.o: ./custom_modules/petrinet/physicell_petrinet_adapter.cpp ./custom_modules/petrinet/physicell_petrinet_adapter.h ./custom_modules/petrinet/petrinet_engine.h ./custom_modules/generated/xenophagy_model_generated.h
+	$(COMPILE_COMMAND) -c ./custom_modules/petrinet/physicell_petrinet_adapter.cpp
+
+xenophagy_model_generated.o: ./custom_modules/generated/xenophagy_model_generated.cpp
+	$(COMPILE_COMMAND) -c ./custom_modules/generated/xenophagy_model_generated.cpp
+
+petrinet-generate:
+	python3 scripts/generate_petrinet_cpp.py
+
+petrinet-check:
+	python3 scripts/generate_petrinet_cpp.py --check
+	bash scripts/run_petrinet_tests.sh
 
 # cleanup
 
